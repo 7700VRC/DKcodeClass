@@ -15,11 +15,20 @@ using namespace vex;
 competition Competition;
 
 // define your global instances of motors and other devices here
+brain Brain;
 controller Controller1;
 motor LF=motor(PORT3,ratio6_1,true);
 motor LB=motor(PORT11,ratio6_1,true);
 motor RF=motor(PORT18,ratio6_1,false);
 motor RB=motor(PORT19,ratio6_1,false);
+
+//intake etc
+motor InR=motor(PORT4,ratio6_1,false);
+motor InL=motor(PORT5,ratio6_1,true);
+motor Conveyor=motor(PORT6,ratio6_1,false);
+motor Indexer=motor(PORT7,ratio6_1,false);
+
+digital_out Pnue1(Brain.ThreeWirePort.A);
 
 float D=3.25; //wheel diameter
 float Pi=3.14; 
@@ -57,6 +66,41 @@ void driveCoast(){
   RB.stop(coast);
 }
 
+// --- intake and scoring
+
+void load(){
+  InR.spin(forward,100,pct);
+  InL.spin(forward,100,pct);
+  Conveyor.spin(forward,100,pct);
+  Indexer.stop(brake);
+}
+
+void scoreMiddleHigh(){
+  Pnue1.set(false);
+  InR.spin(forward,100,pct);
+  InL.spin(forward,100,pct);
+  Conveyor.spin(forward,100,pct);
+  Indexer.spin(forward,100,pct);
+}
+
+void scoreTube(){
+  Pnue1.set(true);
+  InR.spin(forward,100,pct);
+  InL.spin(forward,100,pct);
+  Conveyor.spin(forward,100,pct);
+  Indexer.spin(forward,100,pct);
+}
+
+void scoreMiddleLow(){
+  InR.spin(forward,-100,pct);
+  InL.spin(forward,-100,pct);
+  Conveyor.spin(forward,-100,pct);
+  Indexer.stop(brake);
+}
+
+void stopConveyors(){
+
+}
 /*---------------------------------------------------------------------------*/
 /*                          Pre-Autonomous Functions                         */
 /*                                                                           */
@@ -112,6 +156,16 @@ void usercontrol(void) {
     int axis3=Controller1.Axis3.position();
     int axis1=Controller1.Axis1.position();
     drive(axis3+ks*axis1,axis3-ks*axis1,10);
+
+if(Controller1.ButtonA.pressing()){
+  load();
+}
+if(Controller1.ButtonB.pressing()){
+  scoreMiddleHigh();
+}
+if(Controller1.ButtonX.pressing()){
+scoreMiddleLow();
+}
   }
 
 }
